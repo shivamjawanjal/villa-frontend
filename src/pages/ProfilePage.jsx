@@ -12,8 +12,6 @@ const ProfilePage = () => {
     confirmPassword: '',
   });
   const [updating, setUpdating] = useState(false);
-  const [bookings, setBookings] = useState([]);
-  const [loadingBookings, setLoadingBookings] = useState(true);
 
   useEffect(() => {
     if (user) {
@@ -22,17 +20,8 @@ const ProfilePage = () => {
         fullName: user.fullName || '',
         phone: user.phone || '',
       }));
-      fetchMyBookings();
     }
   }, [user]);
-
-  const fetchMyBookings = async () => {
-    try {
-      const { data } = await bookingAPI.getAll();
-      setBookings(data);
-    } catch (error) { /* ignore */ }
-    finally { setLoadingBookings(false); }
-  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -58,20 +47,36 @@ const ProfilePage = () => {
     }
   };
 
-  const handleCancelBooking = async (id) => {
-    if (!window.confirm('Are you sure you want to cancel this booking?')) return;
+  const [showDeleteOTP, setShowDeleteOTP] = useState(false);
+  const [deleteOTP, setDeleteOTP] = useState('');
+
+  const handleRequestDelete = async () => {
+    if (!window.confirm('WARNING: Are you sure you want to delete your account? This action cannot be undone.')) return;
+    
     try {
-      await bookingAPI.cancel(id, 'Cancelled by guest');
-      toast.success('Booking cancelled');
-      fetchMyBookings();
+      await authAPI.requestDeleteOTP();
+      toast.success('A verification code has been sent to your email.');
+      setShowDeleteOTP(true);
     } catch (error) {
-      toast.error('Failed to cancel booking');
+      toast.error(error.response?.data?.message || 'Failed to request deletion code');
     }
   };
 
-  const getBadgeClass = (status) => {
-    const map = { pending: 'badge-pending', confirmed: 'badge-confirmed', cancelled: 'badge-cancelled', completed: 'badge-completed' };
-    return map[status] || 'badge-pending';
+  const handleConfirmDelete = async (e) => {
+    e.preventDefault();
+    if (deleteOTP.length !== 6) {
+      toast.error('Please enter a 6-digit code');
+      return;
+    }
+
+    try {
+      await authAPI.deleteProfile(deleteOTP);
+      toast.success('Account deleted successfully');
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Deletion failed');
+    }
   };
 
   return (
@@ -115,61 +120,47 @@ const ProfilePage = () => {
             <button type="submit" className="btn btn-primary" disabled={updating}>
               {updating ? 'Saving…' : 'Update Profile'}
             </button>
+            
+            {!showDeleteOTP ? (
+              <button 
+                type="button" 
+                className="btn btn-link" 
+                onClick={handleRequestDelete}
+                style={{ color: '#e74c3c', marginLeft: '1rem', fontSize: '0.9rem' }}
+              >
+                Delete Account
+              </button>
+            ) : (
+              <div style={{ marginTop: '1.5rem', padding: '1rem', background: '#fff5f5', borderRadius: '8px', border: '1px solid #feb2b2' }}>
+                <p style={{ color: '#c53030', fontWeight: '600', marginBottom: '0.5rem' }}>Enter 6-digit code to delete account:</p>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <input 
+                    type="text" 
+                    value={deleteOTP} 
+                    onChange={(e) => setDeleteOTP(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    style={{ width: '120px', textAlign: 'center', fontWeight: 'bold' }}
+                  />
+                  <button onClick={handleConfirmDelete} className="btn btn-danger btn-sm">Confirm Permanent Delete</button>
+                  <button onClick={() => setShowDeleteOTP(false)} className="btn btn-link btn-sm" style={{ color: '#718096' }}>Cancel</button>
+                </div>
+              </div>
+            )}
           </form>
         </div>
       </div>
 
-      {/* My Bookings */}
+      {/* My Bookings Link */}
       {user?.role !== 'owner' && (
         <div className="card">
           <div className="card-body">
-            <h3 style={{ marginBottom: '1.5rem' }}>My Bookings</h3>
-            
-            {/* Success messages for confirmed bookings */}
-            {!loadingBookings && bookings.filter(b => b.status === 'confirmed').map(b => (
-              <div key={`alert-${b._id}`} style={{ backgroundColor: '#d4edda', color: '#155724', padding: '1rem', borderRadius: '5px', marginBottom: '1rem', border: '1px solid #c3e6cb' }}>
-                <strong>🎉 Great news!</strong> Your selected dates ({new Date(b.checkInDate).toLocaleDateString()} to {new Date(b.checkOutDate).toLocaleDateString()}) were approved and it was booked for you!
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ marginBottom: '0.5rem' }}>My Bookings</h3>
+                <p style={{ color: '#6c757d', fontSize: '0.9rem' }}>View your past and upcoming villa stays.</p>
               </div>
-            ))}
-
-            {loadingBookings ? (
-              <p>Loading…</p>
-            ) : bookings.length === 0 ? (
-              <div className="empty-state"><p>You have no bookings yet.</p></div>
-            ) : (
-              <div className="table-container">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Check-in</th>
-                      <th>Check-out</th>
-                      <th>Nights</th>
-                      <th>Total</th>
-                      <th>Status</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bookings.map((b) => (
-                      <tr key={b._id}>
-                        <td>{new Date(b.checkInDate).toLocaleDateString()}</td>
-                        <td>{new Date(b.checkOutDate).toLocaleDateString()}</td>
-                        <td>{b.totalNights}</td>
-                        <td>${b.totalPrice}</td>
-                        <td><span className={`badge ${getBadgeClass(b.status)}`}>{b.status}</span></td>
-                        <td>
-                          {(b.status === 'pending' || b.status === 'confirmed') && (
-                            <button className="btn btn-danger btn-sm" onClick={() => handleCancelBooking(b._id)}>
-                              Cancel
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+              <a href="/history" className="btn btn-outline">View History</a>
+            </div>
           </div>
         </div>
       )}

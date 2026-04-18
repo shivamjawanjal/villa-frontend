@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { villaAPI, bookingAPI, calendarAPI } from '../services/api';
 import VillaEditor from '../components/Owner/VillaEditor';
 import PriceManager from '../components/Owner/PriceManager';
 import BookingsList from '../components/Owner/BookingsList';
+import AnalyticsTab from '../components/Dashboard/AnalyticsTab';
 import toast from 'react-hot-toast';
 
 const DashboardPage = () => {
   const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [villa, setVilla] = useState(null);
   const [stats, setStats] = useState(null);
@@ -67,9 +70,11 @@ const DashboardPage = () => {
 
   const tabs = [
     { key: 'overview', label: '📊 Overview' },
+    { key: 'analytics', label: '📈 Analytics' },
     { key: 'villa', label: '🏡 Villa Details' },
     { key: 'prices', label: '💰 Prices' },
     { key: 'bookings', label: '📋 Bookings' },
+    { key: 'history_link', label: '📜 Full History' },
     { key: 'calendar', label: '📅 Block Dates' },
   ];
 
@@ -82,7 +87,13 @@ const DashboardPage = () => {
             <button
               key={tab.key}
               className={activeTab === tab.key ? 'active' : ''}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => {
+                if (tab.key === 'history_link') {
+                  navigate('/history');
+                } else {
+                  setActiveTab(tab.key);
+                }
+              }}
             >
               {tab.label}
             </button>
@@ -117,6 +128,9 @@ const DashboardPage = () => {
             )}
           </div>
         )}
+
+        {/* ── Analytics ── */}
+        {activeTab === 'analytics' && <AnalyticsTab />}
 
         {/* ── Villa Editor ── */}
         {activeTab === 'villa' && (

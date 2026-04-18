@@ -27,6 +27,10 @@
   --gray-900: #212529;
   --white: #ffffff;
   --bg: #f0f2f5;
+  --text: var(--gray-800);
+  --text-muted: var(--gray-500);
+  --card-bg: var(--white);
+  --border: var(--gray-200);
   --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
   --radius-sm: 6px;
@@ -34,6 +38,29 @@
   --radius-lg: 16px;
   --transition: 0.3s ease;
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+[data-theme='dark'] {
+  --gray-50: #1a1d21;
+  --gray-100: #212529;
+  --gray-200: #2d3238;
+  --gray-300: #3e444b;
+  --gray-400: #4b535d;
+  --gray-500: #9ba3af;
+  --gray-600: #adb5bd;
+  --gray-700: #ced4da;
+  --gray-800: #e9ecef;
+  --gray-900: #f8f9fa;
+  --white: #1a1d21;
+  --bg: #0f1114;
+  --text: var(--gray-900);
+  --text-muted: var(--gray-500);
+  --card-bg: #1a1d21;
+  --border: #2d3238;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --card-shadow-hover: 0 8px 40px rgba(0, 0, 0, 0.5);
+  --secondary: #1a1d21;
+  --secondary-light: #212529;
 }
 
 /* ══════════════════════════════════════════
@@ -52,7 +79,7 @@ html { scroll-behavior: smooth; }
 body {
   font-family: var(--font);
   line-height: 1.6;
-  color: var(--gray-800);
+  color: var(--text);
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
@@ -206,7 +233,7 @@ ul { list-style: none; }
    CARDS
    ══════════════════════════════════════════ */
 .card {
-  background: var(--white);
+  background: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
   overflow: hidden;
@@ -241,12 +268,12 @@ ul { list-style: none; }
 .form-group select {
   width: 100%;
   padding: 10px 14px;
-  border: 2px solid var(--gray-200);
+  border: 2px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--font);
   font-size: 0.95rem;
-  color: var(--gray-800);
-  background: var(--white);
+  color: var(--text);
+  background: var(--card-bg);
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -331,11 +358,11 @@ ul { list-style: none; }
   gap: 8px;
   padding: 12px 16px;
   background: var(--gray-50);
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--gray-700);
+  color: var(--text);
   transition: all var(--transition);
 }
 
@@ -371,7 +398,7 @@ ul { list-style: none; }
 
 .detail-item span {
   font-weight: 600;
-  color: var(--gray-800);
+  color: var(--text);
 }
 
 /* ══════════════════════════════════════════
@@ -385,7 +412,7 @@ ul { list-style: none; }
 }
 
 .stat-card {
-  background: var(--white);
+  background: var(--card-bg);
   border-radius: var(--radius);
   padding: 1.5rem;
   box-shadow: var(--card-shadow);
@@ -414,7 +441,7 @@ ul { list-style: none; }
 .stat-card .stat-value {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--gray-900);
+  color: var(--text);
 }
 
 /* ══════════════════════════════════════════
@@ -428,7 +455,7 @@ ul { list-style: none; }
 }
 
 .dashboard-sidebar {
-  background: var(--white);
+  background: var(--card-bg);
   padding: 1.5rem;
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
@@ -468,8 +495,8 @@ ul { list-style: none; }
 }
 
 .dashboard-sidebar button:hover {
-  background-color: var(--gray-50);
-  color: var(--gray-800);
+  background-color: var(--gray-100);
+  color: var(--text);
 }
 
 .dashboard-sidebar button.active {
@@ -479,7 +506,7 @@ ul { list-style: none; }
 }
 
 .dashboard-content {
-  background: var(--white);
+  background: var(--card-bg);
   padding: 2rem;
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
@@ -489,7 +516,7 @@ ul { list-style: none; }
   font-size: 1.5rem;
   font-weight: 700;
   margin-bottom: 1.5rem;
-  color: var(--gray-900);
+  color: var(--text);
 }
 
 /* ══════════════════════════════════════════
@@ -548,7 +575,7 @@ ul { list-style: none; }
    CALENDAR
    ══════════════════════════════════════════ */
 .calendar-container {
-  background: var(--white);
+  background: var(--card-bg);
   padding: 1.5rem;
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
@@ -597,7 +624,7 @@ ul { list-style: none; }
    BOOKING FORM
    ══════════════════════════════════════════ */
 .booking-form-card {
-  background: var(--white);
+  background: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
   padding: 2rem;
@@ -643,7 +670,7 @@ ul { list-style: none; }
 }
 
 .auth-card {
-  background: var(--white);
+  background: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
   padding: 2.5rem;
@@ -654,7 +681,7 @@ ul { list-style: none; }
   font-size: 1.6rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  color: var(--gray-900);
+  color: var(--text);
 }
 
 .auth-card .subtitle {
@@ -693,7 +720,7 @@ ul { list-style: none; }
 .section-header h2 {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--gray-900);
+  color: var(--text);
   margin-bottom: 0.5rem;
 }
 

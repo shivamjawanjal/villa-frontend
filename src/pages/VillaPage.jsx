@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { villaAPI } from '../services/api';
 import AvailabilityCalendar from '../components/Villa/AvailabilityCalendar';
 import BookingForm from '../components/Villa/BookingForm';
+import ReviewSection from '../components/Villa/ReviewSection';
 import Loader from '../components/Common/Loader';
 import toast from 'react-hot-toast';
 
@@ -12,17 +13,18 @@ const VillaPage = () => {
   const [priceInfo, setPriceInfo] = useState(null);
   const [checking, setChecking] = useState(false);
 
+  const fetchVilla = async () => {
+    try {
+      const { data } = await villaAPI.getVilla();
+      setVilla(data);
+    } catch (error) {
+      toast.error('Failed to load villa details');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchVilla = async () => {
-      try {
-        const { data } = await villaAPI.getVilla();
-        setVilla(data);
-      } catch (error) {
-        toast.error('Failed to load villa details');
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchVilla();
   }, []);
 
@@ -72,8 +74,20 @@ const VillaPage = () => {
     <div>
       {/* Villa Header */}
       <div className="section-header">
-        <h2>{villa.name}</h2>
-        <p>{villa.address?.city}, {villa.address?.country}</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
+          <div>
+            <h2>{villa.name}</h2>
+            <p>{villa.address?.city}, {villa.address?.country}</p>
+          </div>
+          {villa.numReviews > 0 && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#f1c40f' }}>
+                ★ {villa.averageRating.toFixed(1)}
+              </div>
+              <small style={{ color: '#6c757d' }}>{villa.numReviews} Reviews</small>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Villa Description */}
@@ -170,6 +184,8 @@ const VillaPage = () => {
           priceInfo={priceInfo}
         />
       )}
+      {/* Reviews Section */}
+      <ReviewSection villa={villa} onReviewAdded={fetchVilla} />
     </div>
   );
 };

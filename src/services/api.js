@@ -18,6 +18,8 @@ export const authAPI = {
   login: (credentials) => API.post('/auth/login', credentials),
   getProfile: () => API.get('/auth/profile'),
   updateProfile: (data) => API.put('/auth/profile', data),
+  requestDeleteOTP: () => API.post('/auth/request-delete'),
+  deleteProfile: (otp) => API.delete('/auth/profile', { data: { otp } }),
 };
 
 // ── Villa ──
@@ -28,6 +30,8 @@ export const villaAPI = {
   getPrices: () => API.get('/villa/prices'),
   setPriceOverride: (data) => API.post('/villa/prices', data),
   deletePriceOverride: (date) => API.delete(`/villa/prices/${date}`),
+  addReview: (id, reviewData) => API.post(`/villa/${id}/reviews`, reviewData),
+  getAnalytics: () => API.get('/villa/analytics'),
 };
 
 // ── Bookings ──
